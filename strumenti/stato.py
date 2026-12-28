@@ -91,7 +91,7 @@ def componi(pagine, adesso):
         D = json.load(open(f, encoding="utf-8"))
         S[z] = {"p": {}, "i": {}}
         for k, elenco in (("p", D["piste"]), ("i", D["impianti"])):
-            attesi = 0
+            attesi = mancano = 0
             for o in elenco:
                 if z == "c" and k == "i" and o["n"] == "6":
                     continue  # la Malghette sta nell'elenco di Folgarida
@@ -100,15 +100,18 @@ def componi(pagine, adesso):
                 v = [x for x in lette[k] if x["n"] == o["n"] and (x["nome"] == nome or nome in x["nome"] or x["nome"] in nome)]
                 if not v:
                     print(f"  non trovata: {z}/{k} {o['n']} {o['nome']}")
+                    mancano += 1
+                    avviso = "Stato non trovato su ski.it"  # nel dubbio la mappa non ci fa passare
+                    S[z][k][o["n"]] = [0, avviso, []] if k == "p" else [0, "", avviso]
                     continue
                 v = v[0]
                 st = v["st"] if v["st"] is not None else 0
                 nota = v["nota"] or ("" if v["st"] is not None else v["txt"])
-                if re.fullmatch(r"early ups.*", nota, re.I):
+                if re.search(r"early ups|scia prima", nota, re.I):
                     nota = ""
                 S[z][k][o["n"]] = [st, nota.capitalize(), finestre(nota)] if k == "p" else [st, v["ore"], nota.capitalize()]
-            print(f"{z}/{k}: {len(S[z][k])} su {attesi}, aperte {sum(x[0] for x in S[z][k].values())}")
-            if len(S[z][k]) < attesi * 0.8:
+            print(f"{z}/{k}: {attesi - mancano} su {attesi}, aperte {sum(x[0] for x in S[z][k].values())}")
+            if mancano > attesi * 0.2:
                 raise ValueError(f"lettura incompleta di {z}/{k}: la pagina di ski.it potrebbe essere cambiata")
     return S
 
