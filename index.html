@@ -46,6 +46,8 @@ a{color:inherit}[hidden]{display:none!important}
 #ctl div{border-radius:10px;overflow:hidden;display:grid}#ctl button{width:48px;height:48px;padding:0;display:grid;place-items:center;font-size:17px;font-weight:700}
 #ctl div button+button{border-top:1px solid #dbe3ee}#ctl svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #ctl button:active{background:#dfe9f6}#ctl .on{background:#1677ff;color:#fff}
+#app.no3 #ctl,#app.no3 #al,#app.no3 #lay{display:none}
+#agg{position:absolute;left:12px;right:76px;bottom:calc(var(--pb,0px) + 14px);max-width:340px;background:#10203a;color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600;box-shadow:0 2px 12px #0b1a3070}
 #al{position:absolute;right:12px;top:64px;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 13px 0 10px;border-radius:22px;font-size:15px;white-space:nowrap}#al svg{width:18px;height:18px;fill:currentColor}#al[aria-pressed=true]{background:#1677ff;color:#fff}#app.alto #ctl .rot{display:none}
 #zn{position:absolute;left:12px;top:64px;display:flex;border-radius:22px;overflow:hidden}#zn button{padding:0 14px;font-size:15px;min-height:40px}#zn [aria-pressed=true]{background:#10203a;color:#fff}
 #avv{position:absolute;left:12px;right:12px;top:112px;margin:auto;max-width:520px;background:var(--y);color:#10203a;border-radius:10px;padding:10px 16px;font-size:17px;font-weight:700;box-shadow:0 2px 12px #0b1a3070;text-align:center}
@@ -77,7 +79,7 @@ dl{margin:10px 0 4px;display:grid;grid-template-columns:86px minmax(0,1fr);gap:7
 <div id="app">
 <div id="map"><div id="labs"></div><div id="load" role="status">Carico la montagna…</div>
 <div id="lay" role="group" aria-label="Cosa mostrare sulla mappa"></div>
-<div id="zn" class="fb" role="group" aria-label="Zona"><button data-zk="f">Folgarida Marilleva</button><button data-zk="c">Campiglio</button></div><button id="al" class="fb" aria-pressed="false" aria-label="Vista dall’alto, con il nord in su"><svg viewBox="0 0 24 24"><path d="M12 3l6.500 17-6.500-4-6.500 4z"/></svg>Dall’alto</button><button id="avv" hidden></button><dialog id="pg"></dialog>
+<div id="zn" class="fb" role="group" aria-label="Zona"><button data-zk="f">Folgarida Marilleva</button><button data-zk="c">Campiglio</button></div><button id="al" class="fb" aria-pressed="false" aria-label="Vista dall’alto, con il nord in su"><svg viewBox="0 0 24 24"><path d="M12 3l6.500 17-6.500-4-6.500 4z"/></svg>Dall’alto</button><button id="avv" hidden></button><button id="agg" hidden>Nuova versione pronta: tocca per aggiornare</button><dialog id="pg"></dialog>
 <div id="ctl">
 <div class="fb gp"><button id="bg" hidden aria-label="Mostra dove sono"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
 <div class="fb"><button data-a="in" aria-label="Avvicina"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-a="out" aria-label="Allontana"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
@@ -146,7 +148,7 @@ const pN=n=>P.find(p=>p.n==n),iN=n=>I.find(p=>p.n==n),of=(y,n)=>y=='p'?pN(n):y==
 const ora=()=>{if(window.__ora!=null)return window.__ora;const[a,b]=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date).split(':');return a%24*60+ +b},oggi=()=>window.__oggi||new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date);
 const hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0'),MESI='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
 const orario=i=>{const m=(i.o||'').match(/(\d+):(\d+)\D+(\d+):(\d+)/);return m?[m[1]*60+ +m[2],m[3]*60+ +m[4]]:[510,990]};
-let AG=null;
+let AG=null,NO3=0;
 function metti(S){if(!S||(AG&&S.agg<=AG.agg))return false;AG=S;
  for(const p of P){const x=S[ZK]?.p?.[p.n];if(x){p.s0=x[0];p.nota=x[1]||'';p.ch=x[2]||[]}}
  for(const i of I){const x=(i.n=='6'&&!FF?S.f:S[ZK])?.i?.[i.n];if(x){i.s0=x[0];if(x[1])i.o=x[1];i.no=x[2]||''}}return true}
@@ -155,7 +157,7 @@ const finestra=p=>{const g=oggi().slice(8)+'/'+oggi().slice(5,7),n=ora();return 
 // aperto adesso: stato ufficiale meno le chiusure temporanee per allenamento
 function orologio(){let k=0;for(const p of P){const v=p.s0&&!finestra(p)?1:0;if(v!=p.st)k=1;p.st=v}for(const i of I){if(i.st!=i.s0)k=1;i.st=i.s0}return k}
 metti(ST0);orologio();
-const quando=()=>{if(!AG)return 'il 28 dicembre alle 11:15';const[d,h]=AG.agg.split('T'),[,m,g]=d.split('-');return(d==oggi()?'oggi':`il ${+g} ${MESI[m-1]}`)+' alle '+h.slice(0,5).replace(/^0/,'')};
+const quando=()=>{if(!AG)return 'il 28 dicembre alle 11:15';const[d,h]=AG.agg.split('T'),[,m,g]=d.split('-');return(d==oggi()?'oggi':(+g==8||+g==11?'l’':'il ')+(+g==1?'1º':+g)+' '+MESI[m-1])+' alle '+h.slice(0,5).replace(/^0/,'')};
 const vecchio=()=>!AG||AG.agg.slice(0,10)!=oggi()||ora()-(+AG.agg.slice(11,13)*60+ +AG.agg.slice(14,16))>150;
 let api=null,sel=null,tab='n';const on={b:1,r:1,n:1,i:1,m:1,v:1,c:1};
 // ---------- pannello
@@ -211,7 +213,7 @@ function nav(){const R=N.r,ops=(a,t,k)=>`<optgroup label="${t}">${a.map(o=>`<opt
 <h3>Tappe</h3><div class="chips">${N.t.map((k,i)=>`<button data-rm="${i}" aria-label="Togli ${esc(obj(k).nome)}">${bdg(obj(k))}${esc(obj(k).nome)} ×</button>`).join('')||'<p class="note">Scegli almeno una pista o una baita.</p>'}</div>
 <select id="add" aria-label="Aggiungi una tappa"><option value="">Aggiungi una tappa…</option><option value="h0">${obj('h0').nome}</option>${ops(P,'Piste')}${ops(LU.filter(l=>l.k=='m'&&l.c.length),'Baite e ristori')}</select>
 <label class="ck"><input type="checkbox" id="nere" ${N.nere?'checked':''}>Evita le piste nere di passaggio</label>
-${!N.t.length?'':!R?'<p>Calcolo la strada…</p>':R.no?`<p class="off">${esc(R.no)}</p>`:`<div class="big"><span><b>circa ${min(R.t)}</b>code e soste escluse</span><span><b>${dist(R.ski)}</b>di discesa</span></div><div class="act"><button class="go" data-st="0">Parti</button></div>${giro(R)}<ul class="st">${R.p.map((x,i)=>`<li><button data-st="${i}">${pb(x)}<span>${frase(x)}</span><small>${min(x.t)}</small></button></li>`).join('')}</ul>`}
+${!N.t.length?'':!R?NO3?'<p class="off">Il percorso ha bisogno della vista 3D, che su questo dispositivo non è partita.</p>':'<p>Calcolo la strada…</p>':R.no?`<p class="off">${esc(R.no)}</p>`:`<div class="big"><span><b>circa ${min(R.t)}</b>code e soste escluse</span><span><b>${dist(R.ski)}</b>di discesa</span></div><div class="act"><button class="go" data-st="0">Parti</button></div>${giro(R)}<ul class="st">${R.p.map((x,i)=>`<li><button data-st="${i}">${pb(x)}<span>${frase(x)}</span><small>${min(x.t)}</small></button></li>`).join('')}</ul>`}
 <p class="note">${vecchio()?'<b>Attenzione, dati vecchi.</b> ':''}Usa solo piste e impianti che ski.it dava aperti ${quando()}. Se qualcosa ha chiuso, vale la segnaletica sul posto.${SALVA?' La mappa è salvata sul telefono e funziona anche senza rete.':''}</p>`}
 function salva(){try{localStorage.setItem(PK,JSON.stringify({t:N.t,s:N.s&&!N.s.gps?N.s:null,nere:N.nere}))}catch(e){}}
 function calcola(apri=true){N.r=api?api.strada(N.s,N.t):null;N.i=-1;salva();if(apri){const y=tab=='n'&&S0.className=='list'?B0.scrollTop:0;open('n');B0.scrollTop=y}api?.mostra(N.r);if(apri&&N.r&&!N.r.no)api?.inq(N.r.p.flatMap(x=>x.pts))}
@@ -246,7 +248,7 @@ S0.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
 $('lay').innerHTML=[['b','Blu','p'],['r','Rosse','p'],['n','Nere','p'],['i','Impianti','g'],['m','Baite','m'],['v','Panorami','v'],['c','Da vedere','c']].map(([k,t,i])=>`<button data-l="${k}" aria-pressed="true" style="--k:var(--${k=='i'?'ink2':k})"><i>${ic(i)}</i>${t}</button>`).join('');
 $('lay').style.setProperty('--ink2','#33465f');
 $('zn').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.zk==ZK);b.onclick=()=>b.dataset.zk!=ZK&&cambia(b.dataset.zk)});
-if(WEB&&'serviceWorker' in navigator&&SW){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{SALVA=true}).catch(()=>{})}
+if(WEB&&'serviceWorker' in navigator&&SW){const c0=navigator.serviceWorker.controller;let usata=0;addEventListener('pointerdown',()=>usata=1,{capture:true,once:true});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!c0)return;if(!usata&&performance.now()<60000)location.reload();else{$('agg').hidden=false;$('agg').onclick=()=>location.reload()}});navigator.serviceWorker.register('sw.js').then(g=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})});return navigator.serviceWorker.ready}).then(()=>{SALVA=true}).catch(()=>{})}
 function tog(k){on[k]=on[k]?0:1;$('lay').querySelector(`[data-l=${k}]`).setAttribute('aria-pressed',!!on[k]);api?.paint()}
 $('lay').onclick=e=>{const b=e.target.closest('[data-l]');if(b){tog(b.dataset.l)}};
 if(narrow())shut();else open('n');
@@ -430,10 +432,11 @@ function tempi(){const s=N.s?[N.s.x,N.s.y]:HB,T0=new Float64Array(G.length).fill
  return l=>{const d0=Math.hypot(l.xy[0]-s[0],l.xy[1]-s[1]);if(d0<120)return 60;if(!l.c.length)return 1e9;let b=1e9;for(const[i,d]of vic(...l.xy,6))b=Math.min(b,T0[i]+d/1.1);return b}}
 const LX=o=>o.y=='h'?HB:o.y=='i'?o.c[0]:o.xy;
 function strada(s,tp){if(!tp.length)return null;let pos=s?[s.x,s.y]:HB,src=null;const raw=[];
- for(const k of tp){const o=obj(k);if(o.y=='p'&&!o.st)return{no:`La ${o.n} ${o.nome} risulta chiusa (dato di ${quando()}). Toglila dalle tappe.`};
+ for(const k of tp){const o=obj(k);if(o.y=='p'&&!o.st)return{no:`La ${o.n} ${o.nome} risulta chiusa (su ski.it ${quando()}). Toglila dalle tappe.`};
   if(!src){const v0=vicini(...pos,45,1)[0],o0=v0&&W[G[v0[0]].w].o;if(raw.length==0&&o0?.y=='p'&&!o0.st)return{no:`Il punto è sulla ${o0.n} ${o0.nome}, che risulta chiusa. Segui la segnaletica o il personale, poi segna un altro punto.`};
   src=vic(...pos,6,raw.length?800:300).map(([i,d])=>[i,d/1.1]);if(!src.length)return{no:'Sei lontano da piste e impianti aperti: avvicinati a uno di questi e riprova.'}}let dst,ch;if(o.y=='p'){ch=catena(o);const c0=o.nd[ch[0]];dst=[[c0[0],0]]}else dst=vic(...LX(o),6).map(([i,d])=>[i,d/1.1]);
-  const p=dij(src,dst,new Set(src.filter(q=>q[1]<40).map(q=>G[q[0]].w)));if(!p)return{no:`Da qui non trovo una strada aperta fino ${o.y=='p'?'alla '+o.n+' ':'a '}${o.nome}${N.nere?'. Prova a togliere “Evita le nere”':''}.`};
+  const p=dij(src,dst,new Set(src.filter(q=>q[1]<40).map(q=>G[q[0]].w)));let q2=0;if(!p&&N.nere){N.nere=0;q2=dij(src,dst,new Set(src.filter(q=>q[1]<40).map(q=>G[q[0]].w)));N.nere=1}
+  if(!p)return{no:`Da qui non trovo una strada aperta fino ${o.y=='p'?'alla '+o.n+' ':'a '}${o.nome}${q2?'. Prova a togliere “Evita le piste nere di passaggio”':''}.`};
   raw.push({v:V(pos[0],pos[1],h(...pos)+5),w:-1,go:1});p.forEach(([i,w])=>raw.push({v:G[i].v,w:w<0?N.X:w}));let last=p.at(-1)[0];
   if(o.y=='p'){for(const c of ch)for(const i of o.nd[c]){raw.push({v:G[i].v,w:G[i].w,fin:o});last=i}pos=[G[last].v.x,-G[last].v.z];src=[[last,0]]}else{pos=LX(o);src=null;raw.push({v:V(...pos,h(...pos)+5),w:N.X,arr:o})}
   raw.at(-1).stop=o}
@@ -483,5 +486,5 @@ N.r=strada(N.s,N.t);mostra(N.r);if(tab=='n'&&S0.className=='list')open('n');
 load.remove();step(performance.now(),true);
 HT.innerHTML=small?'<div><b>Un dito</b>ti sposti</div><div><b>Due dita</b>zoom, ruota, inclina</div><div><b>Un tocco</b>apre i dettagli</div>':'<div><b>Trascina</b>ti sposti</div><div><b>Rotella</b>zoom</div><div><b>Tasto destro</b>ruota e inclina</div><div><b>Clic</b>apre i dettagli</div>';HT.style.top='';HT.hidden=false;setTimeout(()=>hint(0),6000);
 if(!window.__still)ren.setAnimationLoop(t=>step(t));
-}catch(e){console.error(e);load.textContent='La vista 3D non è partita su questo dispositivo. Gli elenchi restano consultabili.'}
+}catch(e){console.error(e);NO3=1;$('app').classList.add('no3');if(tab=='n'&&S0.className=='list')open('n');load.textContent='La vista 3D non è partita su questo dispositivo. Gli elenchi restano consultabili.'}
 </script></body></html>
