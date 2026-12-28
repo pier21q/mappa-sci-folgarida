@@ -1,0 +1,30 @@
+name: Aperture da ski.it
+# Ogni mezz'ora tra le 7 e le 17 (ora italiana invernale), da dicembre ad aprile.
+on:
+  schedule:
+    - cron: "7,37 6-15 * 12,1-4 *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["strumenti/stato.py", ".github/workflows/stato.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: stato
+  cancel-in-progress: true
+jobs:
+  stato:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 strumenti/stato.py /tmp/stato.json
+      # Lo stato sta da solo nel ramo "stato", con un unico commit: il ramo principale non si riempie.
+      - name: Pubblica
+        run: |
+          [ -f /tmp/stato.json ] || exit 0
+          mkdir /tmp/r && cd /tmp/r && git init -q -b stato && cp /tmp/stato.json .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stato.json && git commit -q -m "Aperture $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" stato
