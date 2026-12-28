@@ -46,6 +46,7 @@ a{color:inherit}[hidden]{display:none!important}
 #ctl div{border-radius:10px;overflow:hidden;display:grid}#ctl button{width:48px;height:48px;padding:0;display:grid;place-items:center;font-size:17px;font-weight:700}
 #ctl div button+button{border-top:1px solid #dbe3ee}#ctl svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #ctl button:active{background:#dfe9f6}#ctl .on{background:#1677ff;color:#fff}
+#al{position:absolute;right:12px;top:64px;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 13px 0 10px;border-radius:22px;font-size:15px;white-space:nowrap}#al svg{width:18px;height:18px;fill:currentColor}#al[aria-pressed=true]{background:#1677ff;color:#fff}#app.alto #ctl .rot{display:none}
 #zn{position:absolute;left:12px;top:64px;display:flex;border-radius:22px;overflow:hidden}#zn button{padding:0 14px;font-size:15px;min-height:40px}#zn [aria-pressed=true]{background:#10203a;color:#fff}
 #avv{position:absolute;left:12px;right:12px;top:112px;margin:auto;max-width:520px;background:var(--y);color:#10203a;border-radius:10px;padding:10px 16px;font-size:17px;font-weight:700;box-shadow:0 2px 12px #0b1a3070;text-align:center}
 .rt{background:var(--soft);border-radius:10px;padding:11px 14px;margin:10px 0}.rt.w{background:var(--y);color:#10203a}.rt.w .go{background:#10203a;color:#fff}.rt b{font-size:18px}
@@ -76,11 +77,11 @@ dl{margin:10px 0 4px;display:grid;grid-template-columns:86px minmax(0,1fr);gap:7
 <div id="app">
 <div id="map"><div id="labs"></div><div id="load" role="status">Carico la montagna…</div>
 <div id="lay" role="group" aria-label="Cosa mostrare sulla mappa"></div>
-<div id="zn" class="fb" role="group" aria-label="Zona"><button data-zk="f">Folgarida Marilleva</button><button data-zk="c">Campiglio</button></div><button id="avv" hidden></button><dialog id="pg"></dialog>
+<div id="zn" class="fb" role="group" aria-label="Zona"><button data-zk="f">Folgarida Marilleva</button><button data-zk="c">Campiglio</button></div><button id="al" class="fb" aria-pressed="false" aria-label="Vista dall’alto, con il nord in su"><svg viewBox="0 0 24 24"><path d="M12 3l6.500 17-6.500-4-6.500 4z"/></svg>Dall’alto</button><button id="avv" hidden></button><dialog id="pg"></dialog>
 <div id="ctl">
 <div class="fb gp"><button id="bg" hidden aria-label="Mostra dove sono"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
 <div class="fb"><button data-a="in" aria-label="Avvicina"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-a="out" aria-label="Allontana"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
-<div class="fb rot"><button data-a="l" aria-label="Ruota a sinistra"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4.600 10A8 8 0 1 1 5 16"/></svg></button><button data-a="r" aria-label="Ruota a destra"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5M19.400 10A8 8 0 1 0 19 16"/></svg></button><button data-a="3d" id="b3" aria-label="Passa dalla vista inclinata a quella dall’alto">2D</button></div>
+<div class="fb rot"><button data-a="l" aria-label="Ruota a sinistra"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4.600 10A8 8 0 1 1 5 16"/></svg></button><button data-a="r" aria-label="Ruota a destra"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5M19.400 10A8 8 0 1 0 19 16"/></svg></button></div>
 <div class="fb"><button data-a="home" aria-label="Torna a vedere tutto"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
 <div id="hint" hidden></div>
 </div>
@@ -337,41 +338,43 @@ function labels(full){
   l.e.classList.toggle('sel',w==2);if(ok&&pr<300)ok=!occ(l.v);
   if(ok){l.e.classList.add('on');l.w=l.e.offsetWidth;l.hh=l.e.offsetHeight;const r=[x-l.w/2-2,y-l.hh-2,x+l.w/2+2,y+2];if(pr<1000&&box.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))ok=false;else box.push(r)}
   l.on=ok;l.e.classList.toggle('on',ok)})}
- for(const l of LB)if(l.on){const[x,y]=prj(l.v),b=y-l.hh;let a=x-l.w/2;if(l.me){l.e.style.setProperty('--rot',`calc(var(--hd,0deg) + ${(C.a*180/Math.PI).toFixed(0)}deg)`);l.e.style.transform=`translate(${(x-12).toFixed(1)}px,${(y-12).toFixed(1)}px)`;continue}if(l.pr==1000)a=clamp(a,4,WW-l.w-4);l.r=[a,b,a+l.w,b+l.hh];l.e.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}
+ for(const l of LB)if(l.on){const[x,y]=prj(l.v),b=y-l.hh;let a=x-l.w/2;if(l.me){l.e.style.setProperty('--rot',`calc(var(--hd,0deg) + ${(180-C.a*180/Math.PI).toFixed(0)}deg)`);l.e.style.transform=`translate(${(x-12).toFixed(1)}px,${(y-12).toFixed(1)}px)`;continue}if(l.pr==1000)a=clamp(a,4,WW-l.w-4);l.r=[a,b,a+l.w,b+l.hh];l.e.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}
 // ---------- camera: punto guardato, distanza, inclinazione, direzione
 const LIM={d:[320,15500],p:[.02,1.27]},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fit=()=>{const w=WW/(HH-PB);return clamp(1.25/w,1,1.75)};
 const HM=()=>({x:Q0.hm[narrow()?0:2],y:Q0.hm[narrow()?1:3],d:Q0.hm[4]*clamp(.96/(WW/(HH-PB)),1,1.68),p:.88,a:0});
 let C=null,T=null,hy=1500,drag=false,ride=null,dirty=12,still=0;
 const place=()=>{const s=Math.sin(C.p)*C.d;cam.position.set(C.x+Math.sin(C.a)*s,hy+Math.cos(C.p)*C.d,-C.y-Math.cos(C.a)*s);const g=h(cam.position.x,-cam.position.z)+40;if(cam.position.y<g)cam.position.y=g;cam.up.set(-Math.sin(C.a)*(C.p<.1?1:0),C.p<.1?0:1,Math.cos(C.a)*(C.p<.1?1:0));cam.lookAt(C.x,hy,-C.y);cam.updateMatrixWorld()};
-const lim=o=>{o.x=clamp(o.x,X0+700,X1-700);o.y=clamp(o.y,Y0+500,Y1-500);o.d=clamp(o.d,...LIM.d);o.p=clamp(o.p,...LIM.p);return o};
+let ALTO=0;const lim=o=>{if(ALTO){o.p=.02;o.a=Math.PI}o.x=clamp(o.x,X0+700,X1-700);o.y=clamp(o.y,Y0+500,Y1-500);o.d=clamp(o.d,...LIM.d);o.p=clamp(o.p,...LIM.p);return o};
 const rc=new THREE.Raycaster,v2=new THREE.Vector2;
 const ground=(px,py)=>{v2.set(px/WW*2-1,1-py/HH*2);rc.setFromCamera(v2,cam);const o=rc.ray.origin,d=rc.ray.direction;if(d.y>-.04)return null;const t=(hy-o.y)/d.y;return t>C.d*3.2?null:{x:o.x+d.x*t,y:-(o.z+d.z*t)}};
 const both=()=>{lim(T);Object.assign(C,T);place();wake()};
 const zoomAt=(px,py,f,hard)=>{const n=clamp(T.d*f,...LIM.d),k=n/T.d,g=ground(px,py);T.d=n;if(g){T.x=g.x+(T.x-g.x)*k;T.y=g.y+(T.y-g.y)*k}lim(T);hard?both():wake()};
 const wake=()=>{dirty=Math.max(dirty,3);still=0};
 const go=o=>{ride=null;T=lim({...T,...o});while(T.a-C.a>Math.PI)T.a-=2*Math.PI;while(T.a-C.a<-Math.PI)T.a+=2*Math.PI;slow=1;if(calm)Object.assign(C,T);wake()};let slow=0;
-const b3=()=>{$('b3').textContent=T.p<.25?'3D':'2D'};
+const b3=()=>{};
+let PV={p:.88,a:0};const giro2=a=>((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);const alto=v=>{if(!!v==!!ALTO)return;stopRide();if(v)PV={p:Math.max(.5,T.p),a:C.a};ALTO=v?1:0;C.a=giro2(C.a);$('al').setAttribute('aria-pressed',!!v);$('app').classList.toggle('alto',!!v);go(v?{}:PV);hint(0)};
+$('al').onclick=()=>alto(!ALTO);
 const stopRide=()=>{if(ride){ride=null;const g=ground(WW/2,(HH-PB)/2)||{x:C.x,y:C.y};C.x=T.x=g.x;C.y=T.y=g.y;C.d=T.d=700;C.p=T.p=1.05;hy=h(C.x,C.y);place()}};
-const act={in:()=>zoomAt(WW/2,(HH-PB)/2,.6),out:()=>zoomAt(WW/2,(HH-PB)/2,1/.6),l:()=>go({a:T.a+Math.PI/6}),r:()=>go({a:T.a-Math.PI/6}),'3d':()=>{go({p:T.p<.25?.95:.02});b3()},home:()=>{go(HM());b3();paint()}};
+const act={in:()=>zoomAt(WW/2,(HH-PB)/2,.6),out:()=>zoomAt(WW/2,(HH-PB)/2,1/.6),l:()=>go({a:T.a+Math.PI/6}),r:()=>go({a:T.a-Math.PI/6}),home:()=>{go(HM());b3();paint()}};
 $('ctl').onclick=e=>{const b=e.target.closest('[data-a]');if(b){stopRide();slow=1;act[b.dataset.a]();hint(0)}};
 const HT=$('hint');function hint(v){if(!v&&!HT.hidden){HT.style.opacity=0;setTimeout(()=>HT.hidden=true,400)}}
 // gesti
 const F=new Map;let two=null,down=null,vel=[0,0],lastTap=0;
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);stopRide();Object.assign(T,C);slow=0;hint(0);F.set(e.pointerId,p);vel=[0,0];
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);stopRide();Object.assign(T,C);slow=0;if(ALTO){lim(T);slow=1}hint(0);F.set(e.pointerId,p);vel=[0,0];
  if(F.size==1)down={p,t:performance.now(),ok:true,orb:e.button==2||e.button==1||e.ctrlKey||e.shiftKey,g:p};else if(down)down.ok=false;
  if(F.size==2){const[a,b]=[...F.values()];two={m:[(a[0]+b[0])/2,(a[1]+b[1])/2],d:Math.hypot(a[0]-b[0],a[1]-b[1]),r:Math.atan2(b[1]-a[1],b[0]-a[0]),mode:'',d0:0,y0:(a[1]+b[1])/2,tw:0};two.d0=two.d}
  drag=true;cv.classList.add('dr');cv.focus({preventScroll:true})});
 cv.addEventListener('pointermove',e=>{if(!F.has(e.pointerId))return;const o=F.get(e.pointerId),p=pos(e);F.set(e.pointerId,p);
  if(F.size==1&&down){if(down.ok&&Math.hypot(p[0]-down.p[0],p[1]-down.p[1])<(small?9:5))return;if(down.ok){down.ok=false;down.last=p;down.lt=performance.now();return}const q=down.last||o;down.last=p;
-  if(down.orb){T.a+=(p[0]-q[0])*.0055;T.p-=(p[1]-q[1])*.0045;both();b3();return}
+  if(down.orb&&!ALTO){T.a+=(p[0]-q[0])*.0055;T.p-=(p[1]-q[1])*.0045;both();b3();return}
   const a=ground(...q),b=ground(...p),m=C.d*1.1/HH;let dx,dy;if(a&&b){dx=a.x-b.x;dy=a.y-b.y;const L=Math.hypot(dx,dy),M=Math.hypot(p[0]-q[0],p[1]-q[1])*m*2.2;if(L>M){dx*=M/L;dy*=M/L}}else{const X=(q[0]-p[0])*m,Y=(q[1]-p[1])*m;dx=-Math.cos(C.a)*X+Math.sin(C.a)*Y;dy=Math.sin(C.a)*X+Math.cos(C.a)*Y}
   const now=performance.now(),dt=Math.max(8,now-(down.lt||now));down.lt=now;vel=[vel[0]*.6+dx/dt*.4,vel[1]*.6+dy/dt*.4];T.x+=dx;T.y+=dy;both()}
  else if(F.size==2&&two){const[a,b]=[...F.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),r=Math.atan2(b[1]-a[1],b[0]-a[0]);let dr=r-two.r;if(dr>Math.PI)dr-=2*Math.PI;if(dr<-Math.PI)dr+=2*Math.PI;
-  if(!two.mode){const dy=Math.abs(m[1]-two.y0),dd=Math.abs(d-two.d0),da=Math.abs(two.tw+=dr)*d/2;if(Math.max(dy,dd,da)>9)two.mode=dy>dd*1.3&&dy>da*1.3?'t':'z';two.r=r;if(!two.mode)return;two.m=m;two.d=d;two.tw=0;return}
+  if(!two.mode){const dy=Math.abs(m[1]-two.y0),dd=Math.abs(d-two.d0),da=Math.abs(two.tw+=dr)*d/2;if(Math.max(dy,dd,da)>9)two.mode=!ALTO&&dy>dd*1.3&&dy>da*1.3?'t':'z';two.r=r;if(!two.mode)return;two.m=m;two.d=d;two.tw=0;return}
   if(two.mode=='t'){T.p+=(two.m[1]-m[1])*.0055;both();b3()}
-  else{const g=ground(...two.m);T.d=clamp(T.d*two.d/d,...LIM.d);const k=T.d/C.d;if(two.rot||Math.abs(two.tw+=dr)>.16){two.rot=1}else dr=0;T.a-=dr;
+  else{const g=ground(...two.m);T.d=clamp(T.d*two.d/d,...LIM.d);const k=T.d/C.d;if(!ALTO&&(two.rot||Math.abs(two.tw+=dr)>.16)){two.rot=1}else dr=0;T.a-=dr;
    if(g){let x=(T.x-g.x)*k,y=(T.y-g.y)*k;const c=Math.cos(-dr),s=Math.sin(-dr);T.x=g.x+x*c+y*s;T.y=g.y-x*s+y*c}both();const u=ground(...two.m),w=ground(...m);if(u&&w){T.x+=u.x-w.x;T.y+=u.y-w.y;both()}}
   two.m=m;two.d=d;two.r=r}});
 const up=e=>{if(!F.has(e.pointerId))return;const p=F.get(e.pointerId);F.delete(e.pointerId);const n=performance.now();
@@ -468,7 +471,7 @@ ren.shadowMap.needsUpdate=true;paint();
 let last=performance.now(),fr=0,lt=0,ft=16;const ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,A=new THREE.Vector3,Bv=new THREE.Vector3;
 function step(now,force){const dt=clamp(now-last,0,60);last=now;let mov=drag&&dirty>0;
  if(ride){const r=ride;r.in=Math.min(1,r.in+dt/1800);if(r.in==1)r.t=Math.min(1,r.t+dt/1000/r.T);const u=r.t,b=Math.max(0,u-130/r.L),f=Math.min(1,u+170/r.L);r.cv.getPointAt(f,A);r.cv.getPointAt(b,Bv);if(u<130/r.L){r.cv.getPointAt(0,Bv);Bv.addScaledVector(r.cv.getTangentAt(0),-(130-u*r.L))}Bv.y=Math.max(Bv.y+62,h(Bv.x,-Bv.z)+55);const k=r.in<1?ez(r.in):.09;if(r.in<1){cam.position.lerpVectors(r.p,Bv,k);r.c.lerpVectors(r.q,A,k)}else{cam.position.lerp(Bv,k);r.c.lerp(A,k)}cam.up.set(0,1,0);cam.lookAt(r.c);cam.updateMatrixWorld();C.d=700;mov=true;dirty=3;
-  if(u==1){const p=cam.position,q=r.c,X=p.x-q.x,Y=-p.z+q.z;C={x:q.x,y:-q.z,d:p.distanceTo(q),p:Math.acos(clamp((p.y-q.y)/p.distanceTo(q),-1,1)),a:Math.atan2(X,Y)};lim(C);T={...C};hy=q.y;ride=null}}
+  if(u==1){const p=cam.position,q=r.c,X=p.x-q.x,Y=-p.z+q.z;C={x:q.x,y:-q.z,d:p.distanceTo(q),p:Math.acos(clamp((p.y-q.y)/p.distanceTo(q),-1,1)),a:Math.atan2(X,Y)};if(ALTO)C.a=giro2(C.a);T=lim({...C});slow=1;hy=q.y;ride=null}}
  else{const k=1-Math.exp(-dt/(slow==1?230:slow?slow*300:60));let e=0;for(const q of['x','y','a','p']){const d=T[q]-C[q];e+=Math.abs(d)/(q<'b'&&q!='a'||q=='a'?1:1)*(q=='x'||q=='y'?1/C.d:1);C[q]+=d*k}{const d=Math.log(T.d/C.d);e+=Math.abs(d);C.d*=Math.exp(d*k)}
   const g=h(C.x,C.y),dh=g-hy;if(!drag){hy+=dh*(1-Math.exp(-dt/220));e+=Math.abs(dh)/C.d}if(e>.0006){mov=true;dirty=Math.max(dirty,2)}else if(!drag)Object.assign(C,T);if(dirty>0||mov)place()}
  const run=!small&&!calm&&C.d<5200;if(run)cabins(dt);
