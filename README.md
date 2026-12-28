@@ -22,4 +22,5 @@ Ogni mezz'ora, tra le 7 e le 17, `strumenti/stato.py` legge [piste](https://www.
 - Aperture, lunghezze, dislivelli e orari: [ski.it](https://www.ski.it).
 - Quote: Terrain Tiles (Mapzen/AWS).
 - Bosco: [Sentinel-2 cloudless](https://s2maps.eu) di EOX IT Services GmbH (contiene dati Copernicus Sentinel modificati, 2016), CC BY 4.0.
+- Foto (cartella `foto/`): Wikimedia Commons, ritagliate. Autore, licenza e pagina originale di ciascuna sono in `luoghi.json` e `c/luoghi.json`, campo `f`, e nella mappa sotto la foto ingrandita. Restano con la loro licenza.
 - Grafica 3D: [three.js](https://threejs.org), MIT. Caratteri Barlow, OFL.
