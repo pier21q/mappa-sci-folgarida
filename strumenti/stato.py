@@ -2,6 +2,7 @@
 
 Uso: python3 strumenti/stato.py uscita.json
 Se la pagina non si legge come previsto non scrive nulla: la mappa tiene l'ultimo stato e ne mostra l'ora.
+Modificare questo file fa partire subito un aggiornamento, se quello a orario non parte.
 """
 import datetime, html.parser, json, re, sys, unicodedata, urllib.request, zoneinfo
 
